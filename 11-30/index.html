@@ -52,14 +52,14 @@ function component(width, height, color, x, y) {
     this.update = function() {
         ctx = myGameArea.context;
         ctx.fillStyle = color;
-                    var img = new Image();
-    img.src ="https://png.pngtree.com/thumb_back/fh260/background/20230611/pngtree-space-wallpapers-download-free-image_2929035.jpg";
-    currX= Math.max(0,this.x);
-    currX = Math.min(currX,img.width-48);
-    currY=Math.max(0,this.y);
-    currY=Math.min(currY,img.height-27);
-    ctx.drawImage(img,currX,currY,200,100,0,0,480,270);
-    	var boat = new Image();
+        var img = new Image();
+        img.src ="https://png.pngtree.com/thumb_back/fh260/background/20230611/pngtree-space-wallpapers-download-free-image_2929035.jpg";
+        currX= Math.max(0,this.x);
+        currX = Math.min(currX,img.width-48);
+        currY=Math.max(0,this.y);
+        currY=Math.min(currY,img.height-27);
+        ctx.drawImage(img,currX,currY,200,100,0,0,480,270);
+      	var boat = new Image();
         boat.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMVIDbdhQCmzXi9ZB9SQVLOwGp-FvYsgZ1y4WGq6X6CA&s=10";
         ctx.drawImage(boat,20,120,60,40);
     }
@@ -94,10 +94,10 @@ function moveright() {
 }
 </script>
 <div style="text-align:center;width:480px;">
-  <button onclick="moveup()">UP</button><br><br>
-  <button onclick="moveleft()">LEFT</button>
-  <button onclick="moveright()">RIGHT</button><br><br>
-  <button onclick="movedown()">DOWN</button>
+    <button onclick="moveup()">UP</button><br><br>
+    <button onclick="moveleft()">LEFT</button>
+    <button onclick="moveright()">RIGHT</button><br><br>
+    <button onclick="movedown()">DOWN</button>
 </div>
 
 <p>If you click a button the red square will start moving. Click the same button many times, and it will move faster and faster.</p>
