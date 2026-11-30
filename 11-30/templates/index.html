@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        ul{display: flex;
+            flex-wrap: wrap;
+            list-style-type: none;
+            padding: 0;
+            margin: 0;}
+        li {
+            margin: 5px;
+            padding: 10px;
+            color: blue;
+            border-radius: 50%;
+            border: 1px solid blue;
+        }
+        #second_area {
+            margin: 5px;
+            padding: 10px;
+            color: red;
+            border-radius: 50%;
+            border: 1px solid red;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>{{ description_1 }}</p>
+    <ul>
+        {% for item in items %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    <p>{{ description_2 }}</p>
+    <ul>
+        <li id="second_area">{{ second_area }}</li>
+    </ul>
+</body>
+</html>

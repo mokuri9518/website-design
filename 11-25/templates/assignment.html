@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        *{
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            color: #fff;
+        }
+        body{
+            background-color: #1a0b41;
+            padding: 20px;
+        }
+        h1{
+            color: #f4bdf0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        li{
+            margin-bottom: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            color: linear-gradient(to left, #ff0000, #1100ff);
+        }
+        a{
+            color :#979797;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
+    <h3>{{ leading }}</h3>
+    <ul>
+        {% for item in items %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    <a href="{{ jump }}">JUMP</a>
+</body>
+</html>
