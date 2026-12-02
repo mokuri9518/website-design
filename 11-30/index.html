@@ -49,11 +49,12 @@ function component(width, height, color, x, y) {
     this.speedY = 0;
     this.x = x;
     this.y = y;    
+    this.background = "https://png.pngtree.com/thumb_back/fh260/background/20230611/pngtree-space-wallpapers-download-free-image_2929035.jpg";
     this.update = function() {
         ctx = myGameArea.context;
         ctx.fillStyle = color;
         var img = new Image();
-        img.src ="https://png.pngtree.com/thumb_back/fh260/background/20230611/pngtree-space-wallpapers-download-free-image_2929035.jpg";
+        img.src = this.background;
         currX= Math.max(0,this.x);
         currX = Math.min(currX,img.width-48);
         currY=Math.max(0,this.y);
@@ -77,7 +78,7 @@ function component(width, height, color, x, y) {
                 ctx.restore();
       	var boat = new Image();
         boat.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMVIDbdhQCmzXi9ZB9SQVLOwGp-FvYsgZ1y4WGq6X6CA&s=10";
-        ctx.drawImage(boat,20,120,60,40);
+        ctx.drawImage(boat,currX/480,currY/270,60,40);
     }
     this.newPos = function() {
         this.x += this.speedX;
@@ -108,12 +109,20 @@ function moveleft() {
 function moveright() {
     myGamePiece.speedX += 1; 
 }
+function changeBackground() {
+    if (myGamePiece.background === "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF_PSSVRLjYKLG7k5xLb8_WBRrzcR3Ag8gX_-H_KvuGPReZb4EZiYK_IDTG4o&s") {
+        myGamePiece.background = "https://png.pngtree.com/thumb_back/fh260/background/20230611/pngtree-space-wallpapers-download-free-image_2929035.jpg";
+    } else {
+        myGamePiece.background = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF_PSSVRLjYKLG7k5xLb8_WBRrzcR3Ag8gX_-H_KvuGPReZb4EZiYK_IDTG4o&s";
+    }
+}
 </script>
 <div style="text-align:center;width:480px;">
     <button onclick="moveup()">UP</button><br><br>
     <button onclick="moveleft()">LEFT</button>
     <button onclick="moveright()">RIGHT</button><br><br>
     <button onclick="movedown()">DOWN</button>
+    <button onclick="changeBackground()">Change Background</button>
 </div>
 
 <p>If you click a button the red square will start moving. Click the same button many times, and it will move faster and faster.</p>
