@@ -65,9 +65,10 @@ function component(width, height, color, x, y) {
                 ctx.fillStyle = "rgba(8, 16, 48, 0.28)";
                 ctx.fillRect(0, 0, 480, 270);
                 ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+                var starOffset = (Date.now() / 30) % 270;
                 for (var i = 0; i < 45; i++) {
                         var starX = (i * 97 + 31) % 480;
-                        var starY = (i * 53 + 17) % 270;
+                    var starY = (i * 53 + 17 + starOffset) % 270;
                         var starSize = i % 5 === 0 ? 2 : 1;
                         ctx.fillRect(starX, starY, starSize, starSize);
                 }
