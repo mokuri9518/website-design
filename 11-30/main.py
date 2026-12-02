@@ -6,17 +6,15 @@ from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-import os
+
+
 def get_power_lotto_numbers():
     # ----- Create Chrome Driver -----
     chrome_options = Options()
-    chrome_options.add_argument("--headless") # Run Chrome inheadless mode
+    chrome_options.add_argument("--headless=new")
     chrome_options.add_argument("--no-sandbox")
     chrome_options.add_argument("--disable-dev-shm-usage")
-    # Fix the issue where webdriver_manager returns a non-executable file
-    raw_path = ChromeDriverManager().install()
-    driver_dir = os.path.dirname(raw_path)
-    driver_path = os.path.join(driver_dir, "chromedriver.exe")
+    driver_path = ChromeDriverManager().install()
     service = Service(driver_path)
     driver = webdriver.Chrome(service=service, options=chrome_options)
     try:

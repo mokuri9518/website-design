@@ -59,6 +59,19 @@ function component(width, height, color, x, y) {
         currY=Math.max(0,this.y);
         currY=Math.min(currY,img.height-27);
         ctx.drawImage(img,currX,currY,200,100,0,0,480,270);
+
+                // Add a distant star layer between the space background and the boat.
+                ctx.save();
+                ctx.fillStyle = "rgba(8, 16, 48, 0.28)";
+                ctx.fillRect(0, 0, 480, 270);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+                for (var i = 0; i < 45; i++) {
+                        var starX = (i * 97 + 31) % 480;
+                        var starY = (i * 53 + 17) % 270;
+                        var starSize = i % 5 === 0 ? 2 : 1;
+                        ctx.fillRect(starX, starY, starSize, starSize);
+                }
+                ctx.restore();
       	var boat = new Image();
         boat.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTMVIDbdhQCmzXi9ZB9SQVLOwGp-FvYsgZ1y4WGq6X6CA&s=10";
         ctx.drawImage(boat,20,120,60,40);
