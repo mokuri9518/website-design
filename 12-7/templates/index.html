@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Booking System</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 20px; }
+        .nav { margin-bottom: 20px; }
+        .box { border: 1px solid #ccc; padding: 20px; border-radius: 0px; margin-bottom: 25px; }
+        .form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+        label { font-size: 0.9rem; font-weight: bold; margin-bottom: 4px; }
+        input[type="text"], input[type="date"] { padding: 8px; border: 1px solid #ccc; border-radius: 0px; }
+        button { padding: 9px 16px; background: #0066cc; color: white; border: none; border-radius: 0px; cursor: pointer; font-weight: bold; }
+        button.create-btn { background: #28a745; }
+        .result { margin-top: 20px; padding: 15px; background: #f4f8ff; border-left: 4px solid #0066cc; }
+        .success { margin-bottom: 20px; padding: 15px; background: #e8f8ee; border-left: 4px solid #28a745; color: #1e7e34; font-weight: bold; }
+        .error { margin-top: 20px; padding: 15px; background: #fff0f0; border-left: 4px solid #cc0000; color: #cc0000; font-weight: bold; }
+        details { margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="nav"><a href="/admin">Go to Admin Interface &rarr;</a></div>
+
+    {% if success_msg %}
+        <div class="success">{{ success_msg }}</div>
+    {% endif %}
+
+    <!-- 區塊 1：使用者新增訂房 -->
+    <div class="box">
+        <h2>Make a New Booking</h2>
+        <form method="POST">
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label>Room Number</label>
+                <input type="text" name="room_number" placeholder="e.g. 305" required>
+            </div>
+            <div class="form-group">
+                <label>Customer Name</label>
+                <input type="text" name="customer_name" placeholder="e.g. Alice Wang" required>
+            </div>
+            <div class="form-group">
+                <label>Contact Info (Email or Phone)</label>
+                <input type="text" name="contact_info" placeholder="e.g. alice@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Check-in Date</label>
+                <input type="date" name="check_in_date" required>
+            </div>
+            <div class="form-group">
+                <label>Check-out Date</label>
+                <input type="date" name="check_out_date" required>
+            </div>
+            <button type="submit" class="create-btn">Book Now</button>
+        </form>
+    </div>
+
+    <!-- 區塊 2：使用者查詢訂房狀態 -->
+    <div class="box">
+        <h2>Check Your Booking Status</h2>
+        <form method="POST">
+            <input type="hidden" name="action" value="search">
+            <label for="booking_id">Booking ID:</label>
+            <div style="display: flex; gap: 10px; margin-top: 6px;">
+                <input type="text" id="booking_id" name="booking_id" placeholder="e.g. 101" style="flex: 1;" required>
+                <button type="submit">Check Status</button>
+            </div>
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% elif booking %}
+            <div class="result">
+                <h3>Booking Found!</h3>
+                <p><strong>Booking ID:</strong> {{ booking[0] }}</p>
+                <p><strong>Room Number:</strong> {{ booking[1] }}</p>
+                <p><strong>Check-in Date:</strong> {{ booking[4] }}</p>
+                <p><strong>Check-out Date:</strong> {{ booking[5] }}</p>
+                <details>
+                    <summary>View More Details (Customer Info)</summary>
+                    <p><strong>Customer Name:</strong> {{ booking[2] }}</p>
+                    <p><strong>Contact Info:</strong> {{ booking[3] }}</p>
+                </details>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

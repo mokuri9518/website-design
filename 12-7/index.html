@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cypherpunk Flappy Bird</title>
+<style>
+body {
+    background-color: #0a0e12;
+    color: #00ff9d;
+    font-family: monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+}
+canvas {
+    border: 1px solid #00ff9d;
+    background-color: #05080a;
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.25);
+}
+.controls {
+    text-align: center;
+    width: 480px;
+    margin-top: 12px;
+}
+button {
+    background-color: #0d1b1e;
+    color: #00ff9d;
+    border: 1px solid #00ff9d;
+    padding: 8px 16px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:active {
+    background-color: #00ff9d;
+    color: #05080a;
+}
+#status {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #6ee7b7;
+}
+</style>
+</head>
+<body onload="startGame()">
+
+<script>
+var myGamePiece;
+var myObstacle;
+var bgFar, bgMid, bgFg;
+
+// 圖片素材設定（請將生成的圖片放在與此 HTML 相同的資料夾）
+var assets = {
+    bgFar:    { src: "assets/bg_far.webp",   img: null, loaded: false, stripBg: false }, // 1. 遠景層（代碼雨＋網格）
+    bgMid:    { src: "assets/bg_mid.webp",   img: null, loaded: false, stripBg: true  }, // 2. 中景層（伺服器高塔）
+    bgFg:     { src: "assets/bg_fg.webp",    img: null, loaded: false, stripBg: true  }, // 3. 前景層（電路板地板）
+    bird:     { src: "assets/bird.webp",     img: null, loaded: false, stripBg: true  }, // 4. 主角（Cypherpunk 機械鳥）
+    obstacle: { src: "assets/obstacle.webp", img: null, loaded: false, stripBg: true  }  // 5. 障礙物（選用，未放圖時會自動繪製霓虹柱）
+};
+
+// 自動去除外圍灰黑棋盤格背景（需透過本地伺服器如 Live Server 開啟）
+function stripCheckerboard(image) {
+    try {
+        var offCanvas = document.createElement("canvas");
+        offCanvas.width = image.width;
+        offCanvas.height = image.height;
+        var offCtx = offCanvas.getContext("2d");
+        offCtx.drawImage(image, 0, 0);
+
+        var imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+        var data = imgData.data;
+        var w = offCanvas.width;
+        var h = offCanvas.height;
+        var visited = new Uint8Array(w * h);
+        var queue = [];
+
+        function isCheckerPixel(idx) {
+            var r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            var max = Math.max(r, g, b);
+            var min = Math.min(r, g, b);
+            var sat = max - min;
+            var lum = (r + g + b) / 3;
+            return sat <= 18 && lum >= 24 && lum <= 170;
+        }
+
+        // 從四邊邊緣向外擴散清除棋盤格，不影響角色內部灰階裝甲
+        for (var x = 0; x < w; x++) {
+            queue.push(x, (h - 1) * w + x);
+        }
+        for (var y = 0; y < h; y++) {
+            queue.push(y * w, y * w + (w - 1));
+        }
+
+        while (queue.length > 0) {
+            var pos = queue.pop();
+            if (visited[pos]) continue;
+            visited[pos] = 1;
+
+            var idx = pos * 4;
+            if (isCheckerPixel(idx)) {
+                data[idx + 3] = 0; // 設為透明
+                var px = pos % w;
+                var py = (pos - px) / w;
+                if (px > 0 && !visited[pos - 1]) queue.push(pos - 1);
+                if (px < w - 1 && !visited[pos + 1]) queue.push(pos + 1);
+                if (py > 0 && !visited[pos - w]) queue.push(pos - w);
+                if (py < h - 1 && !visited[pos + w]) queue.push(pos + w);
+            }
+        }
+
+        offCtx.putImageData(imgData, 0, 0);
+        return offCanvas;
+    } catch (e) {
+        // 若直接用 file:// 開啟被瀏覽器阻擋像素讀取，則回傳原圖
+        return image;
+    }
+}
+
+function loadAllAssets(callback) {
+    var keys = Object.keys(assets);
+    var remaining = keys.length;
+
+    keys.forEach(function(key) {
+        var item = assets[key];
+        var img = new Image();
+        img.onload = function() {
+            item.img = item.stripBg ? stripCheckerboard(img) : img;
+            item.loaded = true;
+            if (--remaining === 0) callback();
+        };
+        img.onerror = function() {
+            item.loaded = false;
+            if (--remaining === 0) callback();
+        };
+        img.src = item.src;
+    });
+}
+
+function startGame() {
+    loadAllAssets(function() {
+        // 三層視差滾動背景（遠景最慢、中景適中、前景地板最快）
+        bgFar = new scrollingBackground(480, 270, 0, 0, -0.3, assets.bgFar, "#05080a");
+        bgMid = new scrollingBackground(480, 270, 0, 28, -0.8, assets.bgMid, null);
+        bgFg  = new scrollingBackground(480, 270, 0, 73, -2.0, assets.bgFg,  null);
+
+        // 主角機械鳥與障礙物
+        myGamePiece = new component(44, 44, "#00f0ff", 30, 105, "bird");
+        myObstacle  = new component(28, 150, "#00ff9d", 300, 120, "obstacle");
+
+        myGameArea.start();
+        updateStatusText();
+    });
+}
+
+function updateStatusText() {
+    var missing = [];
+    ["bgFar", "bgMid", "bgFg", "bird"].forEach(function(k) {
+        if (!assets[k].loaded) missing.push(assets[k].src);
+    });
+    var statusEl = document.getElementById("status");
+    if (missing.length > 0) {
+        statusEl.textContent = "目前使用預設色塊（找不到圖片：" + missing.join(", ") + "）";
+    } else {
+        statusEl.textContent = "Cypherpunk 素材已載入！可使用下方按鈕或鍵盤方向鍵移動。";
+    }
+}
+
+var myGameArea = {
+    canvas : document.createElement("canvas"),
+    start : function() {
+        this.canvas.width = 480;
+        this.canvas.height = 270;
+        this.context = this.canvas.getContext("2d");
+        document.body.insertBefore(this.canvas, document.body.childNodes[0]);
+        this.interval = setInterval(updateGameArea, 20);
+    },
+    clear : function() {
+        this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+};
+
+// 無縫橫向捲動背景物件
+function scrollingBackground(width, height, x, y, speedX, assetObj, fallbackColor) {
+    this.width = width;
+    this.height = height;
+    this.x = x;
+    this.y = y;
+    this.speedX = speedX;
+    this.update = function() {
+        var ctx = myGameArea.context;
+        this.x += this.speedX;
+        if (this.x <= -this.width) {
+            this.x = 0;
+        }
+        if (assetObj && assetObj.loaded) {
+            ctx.drawImage(assetObj.img, this.x, this.y, this.width, this.height);
+            ctx.drawImage(assetObj.img, this.x + this.width, this.y, this.width, this.height);
+        } else if (fallbackColor) {
+            ctx.fillStyle = fallbackColor;
+            ctx.fillRect(0, 0, this.width, this.height);
+        }
+    };
+}
+
+// 遊戲角色與障礙物物件（保留你原本的 component 架構）
+function component(width, height, color, x, y, type) {
+    this.width = width;
+    this.height = height;
+    this.speedX = 0;
+    this.speedY = 0;
+    this.x = x;
+    this.y = y;
+    this.type = type;
+
+    this.update = function() {
+        var ctx = myGameArea.context;
+
+        if (this.type === "bird" && assets.bird.loaded) {
+            ctx.drawImage(assets.bird.img, this.x, this.y, this.width, this.height);
+        } else if (this.type === "obstacle") {
+            if (assets.obstacle.loaded) {
+                ctx.drawImage(assets.obstacle.img, this.x, this.y, this.width, this.height);
+            } else {
+                // 尚未放入 obstacle.png 時，自動繪製 Cypherpunk 霓虹電路柱
+                ctx.fillStyle = "#101c1a";
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                ctx.strokeStyle = "#00ff9d";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(this.x, this.y, this.width, this.height);
+                // 柱頂發光接頭
+                ctx.fillStyle = "#00ff9d";
+                ctx.fillRect(this.x - 3, this.y, this.width + 6, 10);
+                // 中央電路光條
+                ctx.fillStyle = "#00f0ff";
+                ctx.fillRect(this.x + this.width / 2 - 2, this.y + 14, 4, this.height - 18);
+            }
+        } else {
+            ctx.fillStyle = color;
+            ctx.fillRect(this.x, this.y, this.width, this.height);
+        }
+    };
+
+    this.newPos = function() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+    };
+}
+
+function updateGameArea() {
+    myGameArea.clear();
+
+    // 1. 依序繪製三層背景（遠 -> 中 -> 前）
+    bgFar.update();
+    bgMid.update();
+    bgFg.update();
+
+    // 2. 更新障礙物與主角
+    myObstacle.update();
+    myGamePiece.newPos();
+    myGamePiece.update();
+}
+
+function moveup()    { myGamePiece.speedY = -2; }
+function movedown()  { myGamePiece.speedY = 2;  }
+function moveleft()  { myGamePiece.speedX = -2; }
+function moveright() { myGamePiece.speedX = 2;  }
+function clearmove() {
+    myGamePiece.speedX = 0;
+    myGamePiece.speedY = 0;
+}
+
+// 支援鍵盤方向鍵控制
+window.addEventListener("keydown", function(e) {
+    if (e.key === "ArrowUp")    moveup();
+    if (e.key === "ArrowDown")  movedown();
+    if (e.key === "ArrowLeft")  moveleft();
+    if (e.key === "ArrowRight") moveright();
+});
+window.addEventListener("keyup", clearmove);
+</script>
+
+<div class="controls">
+  <button onmousedown="moveup()" onmouseup="clearmove()" ontouchstart="moveup()">UP</button><br><br>
+  <button onmousedown="moveleft()" onmouseup="clearmove()" ontouchstart="moveleft()">LEFT</button>
+  <button onmousedown="moveright()" onmouseup="clearmove()" ontouchstart="moveright()">RIGHT</button><br><br>
+  <button onmousedown="movedown()" onmouseup="clearmove()" ontouchstart="movedown()">DOWN</button>
+</div>
+<p id="status">載入素材中...</p>
+
+</body>
+</html>
