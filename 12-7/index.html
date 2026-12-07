@@ -19,10 +19,13 @@ canvas {
     background-color: #05080a;
     box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
     image-rendering: pixelated;
+    max-width: 100%;
+    height: auto;
 }
 .controls {
     text-align: center;
-    width: 480px;
+    width: 960px;
+    max-width: 100%;
     margin-top: 12px;
 }
 button {
@@ -48,7 +51,7 @@ button:active {
     font-size: 12px;
     color: #6ee7b7;
     text-align: center;
-    max-width: 480px;
+    max-width: 960px;
 }
 </style>
 </head>
@@ -64,7 +67,7 @@ var isGameOver = false;
 
 // 圖片素材路徑設定
 var assets = {
-    bgFar:    { src: "assets/bg_far.png",  img: null, loaded: false, stripBg: false }, // 1. 遠景層（代碼雨＋網格）
+    bgFar:    { src: "assets/bg_far.png",   img: null, loaded: false, stripBg: false }, // 1. 遠景層（代碼雨＋網格）
     bgMid:    { src: "assets/bg_mid.png",   img: null, loaded: false, stripBg: true  }, // 2. 中景層（伺服器高塔）
     bgFg:     { src: "assets/bg_fg.png",    img: null, loaded: false, stripBg: true  }, // 3. 前景層（電路板地板）
     bird:     { src: "assets/bird.png",     img: null, loaded: false, stripBg: true  }, // 4. 主角（Cypherpunk 機械鳥）
@@ -213,12 +216,15 @@ function resetGame() {
     score = 0;
     isGameOver = false;
 
-    // 三層視差滾動背景
-    bgFar = new scrollingBackground(480, 270, 0, 0, -0.4, assets.bgFar, "#05080a");
-    bgMid = new scrollingBackground(480, 270, 0, 22, -1.0, assets.bgMid, null);
-    bgFg  = new scrollingBackground(480, 270, 0, 105, -2.5, assets.bgFg, null);
+    var w = myGameArea.baseWidth;
+    var h = myGameArea.baseHeight;
 
-    // 還原主角機械鳥初始設定（無重力，由上下左右控制）
+    // 三層視差滾動背景（使用邏輯尺寸，會隨 myGameArea 自動等比例放大）
+    bgFar = new scrollingBackground(w, h, 0, 0,   -0.4, assets.bgFar, "#05080a");
+    bgMid = new scrollingBackground(w, h, 0, 22,  -1.0, assets.bgMid, null);
+    bgFg  = new scrollingBackground(w, h, 0, 105, -2.5, assets.bgFg,  null);
+
+    // 主角機械鳥初始設定
     myGamePiece = new component(38, 38, "#00f0ff", 40, 110, "bird");
 
     myGameArea.interval = setInterval(updateGameArea, 20);
@@ -239,17 +245,26 @@ function updateStatusText() {
 
 var myGameArea = {
     canvas : document.createElement("canvas"),
+    baseWidth : 480,
+    baseHeight : 270,
     init : function() {
-        this.canvas.width = 480;
-        this.canvas.height = 270;
+        this.canvas.width = 480 * 2;
+        this.canvas.height = 270 * 2;
         this.context = this.canvas.getContext("2d");
-        this.context.imageSmoothingEnabled = false;
+        this.applyScale();
         if (!this.canvas.parentNode) {
             document.body.insertBefore(this.canvas, document.body.childNodes[0]);
         }
     },
+    applyScale : function() {
+        var scaleX = this.canvas.width / this.baseWidth;
+        var scaleY = this.canvas.height / this.baseHeight;
+        this.context.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        this.context.imageSmoothingEnabled = false;
+    },
     clear : function() {
-        this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.applyScale();
+        this.context.clearRect(0, 0, this.baseWidth, this.baseHeight);
     }
 };
 
@@ -267,8 +282,9 @@ function scrollingBackground(width, height, x, y, speedX, assetObj, fallbackColo
             this.x += this.width;
         }
         if (assetObj && assetObj.loaded) {
-            ctx.drawImage(assetObj.img, Math.floor(this.x), this.y, this.width, this.height);
-            ctx.drawImage(assetObj.img, Math.floor(this.x + this.width), this.y, this.width, this.height);
+            var drawX = Math.round(this.x * 2) / 2;
+            ctx.drawImage(assetObj.img, drawX, this.y, this.width, this.height);
+            ctx.drawImage(assetObj.img, drawX + this.width, this.y, this.width, this.height);
         } else if (fallbackColor) {
             ctx.fillStyle = fallbackColor;
             ctx.fillRect(0, 0, this.width, this.height);
@@ -276,7 +292,7 @@ function scrollingBackground(width, height, x, y, speedX, assetObj, fallbackColo
     };
 }
 
-// 遊戲物件（還原直線 speedX / speedY 移動邏輯）
+// 遊戲物件（直線 speedX / speedY 移動邏輯）
 function component(width, height, color, x, y, type, isTopPipe) {
     this.width = width;
     this.height = height;
@@ -321,11 +337,11 @@ function component(width, height, color, x, y, type, isTopPipe) {
         this.x += this.speedX;
         this.y += this.speedY;
 
-        // 限制機械鳥不飛出畫布左右與上方邊界
+        // 限制機械鳥不飛出邏輯畫布左右與上方邊界
         if (this.type === "bird") {
             if (this.x < 0) this.x = 0;
-            if (this.x + this.width > myGameArea.canvas.width) {
-                this.x = myGameArea.canvas.width - this.width;
+            if (this.x + this.width > myGameArea.baseWidth) {
+                this.x = myGameArea.baseWidth - this.width;
             }
             if (this.y < 0) this.y = 0;
         }
@@ -377,9 +393,9 @@ function updateGameArea() {
     bgFar.update();
     bgMid.update();
 
-    // 2. 定時生成上下移動障礙物
+    // 2. 定時從邏輯右側邊界生成上下移動障礙物
     if (frameNo === 1 || everyInterval(95)) {
-        var x = myGameArea.canvas.width;
+        var x = myGameArea.baseWidth;
         var minHeight = 35;
         var maxHeight = 115;
         var topHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1) + minHeight);
@@ -427,44 +443,31 @@ function updateGameArea() {
 function triggerGameOver() {
     isGameOver = true;
     clearInterval(myGameArea.interval);
+    myGameArea.applyScale();
     var ctx = myGameArea.context;
     ctx.fillStyle = "rgba(5, 8, 10, 0.72)";
-    ctx.fillRect(0, 0, myGameArea.canvas.width, myGameArea.canvas.height);
+    ctx.fillRect(0, 0, myGameArea.baseWidth, myGameArea.baseHeight);
 
     ctx.fillStyle = "#ff3b5c";
     ctx.font = "bold 24px monospace";
     ctx.textAlign = "center";
-    ctx.fillText("SYSTEM BREACHED", 240, 118);
+    ctx.fillText("SYSTEM BREACHED", myGameArea.baseWidth / 2, 118);
 
     ctx.fillStyle = "#00ff9d";
     ctx.font = "15px monospace";
-    ctx.fillText("FINAL SCORE: " + score + "  |  CLICK RESTART", 240, 148);
+    ctx.fillText("FINAL SCORE: " + score + "  |  CLICK RESTART", myGameArea.baseWidth / 2, 148);
     ctx.textAlign = "start";
 }
 
-// 還原原本的上下左右移動控制函式
-function moveup() {
-    myGamePiece.speedY = -2;
-}
-
-function movedown() {
-    myGamePiece.speedY = 2;
-}
-
-function moveleft() {
-    myGamePiece.speedX = -2;
-}
-
-function moveright() {
-    myGamePiece.speedX = 2;
-}
-
+function moveup()    { myGamePiece.speedY = -2; }
+function movedown()  { myGamePiece.speedY = 2;  }
+function moveleft()  { myGamePiece.speedX = -2; }
+function moveright() { myGamePiece.speedX = 2;  }
 function clearmove() {
     myGamePiece.speedX = 0;
     myGamePiece.speedY = 0;
 }
 
-// 支援鍵盤方向鍵控制（放開按鍵即停止該軸向移動）
 window.addEventListener("keydown", function(e) {
     if (e.key === "ArrowUp")    { e.preventDefault(); moveup(); }
     if (e.key === "ArrowDown")  { e.preventDefault(); movedown(); }
