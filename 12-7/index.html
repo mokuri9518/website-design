@@ -54,10 +54,10 @@ var bgFar, bgMid, bgFg;
 // 圖片素材設定（請將生成的圖片放在與此 HTML 相同的資料夾）
 var assets = {
     bgFar:    { src: "assets/bg_far.webp",   img: null, loaded: false, stripBg: false }, // 1. 遠景層（代碼雨＋網格）
-    bgMid:    { src: "assets/bg_mid.webp",   img: null, loaded: false, stripBg: true  }, // 2. 中景層（伺服器高塔）
-    bgFg:     { src: "assets/bg_fg.webp",    img: null, loaded: false, stripBg: true  }, // 3. 前景層（電路板地板）
-    bird:     { src: "assets/bird.webp",     img: null, loaded: false, stripBg: true  }, // 4. 主角（Cypherpunk 機械鳥）
-    obstacle: { src: "assets/obstacle.webp", img: null, loaded: false, stripBg: true  }  // 5. 障礙物（選用，未放圖時會自動繪製霓虹柱）
+    bgMid:    { src: "assets/bg_mid.png",   img: null, loaded: false, stripBg: true  }, // 2. 中景層（伺服器高塔）
+    bgFg:     { src: "assets/bg_fg.png",    img: null, loaded: false, stripBg: true  }, // 3. 前景層（電路板地板）
+    bird:     { src: "assets/bird.png",     img: null, loaded: false, stripBg: true  }, // 4. 主角（Cypherpunk 機械鳥）
+    obstacle: { src: "assets/obstacle.png", img: null, loaded: false, stripBg: true  }  // 5. 障礙物（選用，未放圖時會自動繪製霓虹柱）
 };
 
 // 自動去除外圍灰黑棋盤格背景（需透過本地伺服器如 Live Server 開啟）
