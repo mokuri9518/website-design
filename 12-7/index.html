@@ -19,25 +19,22 @@ canvas {
     background-color: #05080a;
     box-shadow: 0 0 18px rgba(0, 255, 157, 0.25);
     image-rendering: pixelated;
-    cursor: pointer;
 }
 .controls {
     text-align: center;
     width: 480px;
     margin-top: 12px;
-    display: flex;
-    justify-content: center;
-    gap: 12px;
 }
 button {
     background-color: #0d1b1e;
     color: #00ff9d;
     border: 1px solid #00ff9d;
-    padding: 8px 18px;
+    padding: 8px 16px;
     font-family: monospace;
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
+    user-select: none;
 }
 button:hover {
     background-color: #132a2e;
@@ -59,13 +56,13 @@ button:active {
 
 <script>
 var myGamePiece;
-var myObstacles = []; // 改為陣列，存放持續移動的上下管柱
+var myObstacles = [];
 var bgFar, bgMid, bgFg;
 var frameNo = 0;
 var score = 0;
 var isGameOver = false;
 
-// 保留你專案中的 assets/ 路徑結構
+// 圖片素材路徑設定
 var assets = {
     bgFar:    { src: "assets/bg_far.webp",  img: null, loaded: false, stripBg: false }, // 1. 遠景層（代碼雨＋網格）
     bgMid:    { src: "assets/bg_mid.png",   img: null, loaded: false, stripBg: true  }, // 2. 中景層（伺服器高塔）
@@ -74,7 +71,7 @@ var assets = {
     obstacle: { src: "assets/obstacle.png", img: null, loaded: false, stripBg: true  }  // 5. 障礙物（加密伺服器管柱）
 };
 
-// 強化版棋盤格自動去背（涵蓋深灰、淺灰網格與羽翼／建築縫隙）
+// 強化版棋盤格自動去背
 function stripCheckerboard(image) {
     try {
         var offCanvas = document.createElement("canvas");
@@ -90,7 +87,6 @@ function stripCheckerboard(image) {
         var visited = new Uint8Array(w * h);
         var queue = [];
 
-        // 判斷是否為低飽和度的灰階棋盤格像素（包含深灰與淺灰方塊）
         function isNeutralGray(idx, maxSat, minLum, maxLum) {
             var r = data[idx], g = data[idx + 1], b = data[idx + 2];
             var max = Math.max(r, g, b);
@@ -100,7 +96,7 @@ function stripCheckerboard(image) {
             return sat <= maxSat && lum >= minLum && lum <= maxLum;
         }
 
-        // 1. 從圖片四邊邊緣向外擴散清除棋盤格
+        // 1. 從四邊邊緣向外擴散清除棋盤格
         for (var x = 0; x < w; x++) {
             queue.push(x, (h - 1) * w + x);
         }
@@ -125,11 +121,10 @@ function stripCheckerboard(image) {
             }
         }
 
-        // 2. 清除被鳥翼、爪子或高塔天線包圍的內部封閉棋盤格區塊
+        // 2. 清除被羽翼、爪子或高塔天線包圍的內部封閉棋盤格
         var visited2 = new Uint8Array(w * h);
         for (var i = 0; i < w * h; i++) {
             if (visited2[i] || data[i * 4 + 3] === 0) continue;
-            // 偵測中亮度的純灰方塊作為內部網格種子（避免誤刪純黑描邊）
             if (isNeutralGray(i * 4, 14, 42, 220)) {
                 var comp = [];
                 var q2 = [i];
@@ -152,7 +147,6 @@ function stripCheckerboard(image) {
                         }
                     }
                 }
-                // 內部網格區塊通常至少包含數十個像素
                 if (comp.length >= 25) {
                     for (var c = 0; c < comp.length; c++) {
                         data[comp[c] * 4 + 3] = 0;
@@ -161,7 +155,7 @@ function stripCheckerboard(image) {
             }
         }
 
-        // 3. 清除邊緣 1px 殘留的灰色抗鋸齒雜邊
+        // 3. 清除邊緣 1px 殘留的灰色雜邊
         var alphaCopy = new Uint8ClampedArray(w * h);
         for (var k = 0; k < w * h; k++) alphaCopy[k] = data[k * 4 + 3];
         for (var y2 = 1; y2 < h - 1; y2++) {
@@ -180,7 +174,6 @@ function stripCheckerboard(image) {
         offCtx.putImageData(imgData, 0, 0);
         return offCanvas;
     } catch (e) {
-        console.warn("若直接雙擊本機 HTML 開啟，瀏覽器安全限制會阻擋自動去背；請改用 VS Code Live Server 或 python -m http.server 開啟。", e);
         return image;
     }
 }
@@ -220,15 +213,13 @@ function resetGame() {
     score = 0;
     isGameOver = false;
 
-    // 三層視差滾動背景（遠景最慢、中景適中、前景地板與障礙物同速 -2.5）
+    // 三層視差滾動背景
     bgFar = new scrollingBackground(480, 270, 0, 0, -0.4, assets.bgFar, "#05080a");
     bgMid = new scrollingBackground(480, 270, 0, 22, -1.0, assets.bgMid, null);
     bgFg  = new scrollingBackground(480, 270, 0, 105, -2.5, assets.bgFg, null);
 
-    // 主角機械鳥（套用重力與跳躍速度）
-    myGamePiece = new component(38, 38, "#00f0ff", 70, 100, "bird");
-    myGamePiece.gravity = 0.28;
-    myGamePiece.gravitySpeed = 0;
+    // 還原主角機械鳥初始設定（無重力，由上下左右控制）
+    myGamePiece = new component(38, 38, "#00f0ff", 40, 110, "bird");
 
     myGameArea.interval = setInterval(updateGameArea, 20);
 }
@@ -239,12 +230,10 @@ function updateStatusText() {
         if (!assets[k].loaded) missing.push(assets[k].src);
     });
     var statusEl = document.getElementById("status");
-    if (window.location.protocol === "file:") {
-        statusEl.textContent = "提示：偵測到以 file:// 直接開啟，若去背未生效請使用 VS Code Live Server 或 http://localhost 開啟。";
-    } else if (missing.length > 0) {
-        statusEl.textContent = "部分素材未載入（" + missing.join(", ") + "），已自動使用替代圖形。";
+    if (missing.length > 0) {
+        statusEl.textContent = "部分素材未載入（" + missing.join(", ") + "），已使用替代圖形。";
     } else {
-        statusEl.textContent = "按「空白鍵 (Space)」、點擊畫面或按「FLAP 推進」控制機械鳥閃避管柱！";
+        statusEl.textContent = "使用下方 UP / LEFT / RIGHT / DOWN 按鈕或鍵盤方向鍵控制機械鳥移動！";
     }
 }
 
@@ -287,14 +276,12 @@ function scrollingBackground(width, height, x, y, speedX, assetObj, fallbackColo
     };
 }
 
-// 遊戲物件（支援機械鳥重力物理、上下翻轉管柱繪製、碰撞箱偵測）
+// 遊戲物件（還原直線 speedX / speedY 移動邏輯）
 function component(width, height, color, x, y, type, isTopPipe) {
     this.width = width;
     this.height = height;
     this.speedX = 0;
     this.speedY = 0;
-    this.gravity = 0;
-    this.gravitySpeed = 0;
     this.x = x;
     this.y = y;
     this.type = type;
@@ -305,18 +292,11 @@ function component(width, height, color, x, y, type, isTopPipe) {
         var ctx = myGameArea.context;
 
         if (this.type === "bird" && assets.bird.loaded) {
-            ctx.save();
-            // 根據垂直速度微調飛行仰角／俯衝角
-            var angle = Math.max(-0.45, Math.min(0.6, this.gravitySpeed * 0.08));
-            ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
-            ctx.rotate(angle);
-            ctx.drawImage(assets.bird.img, -this.width / 2, -this.height / 2, this.width, this.height);
-            ctx.restore();
+            ctx.drawImage(assets.bird.img, this.x, this.y, this.width, this.height);
         } else if (this.type === "obstacle") {
             if (assets.obstacle.loaded) {
                 ctx.save();
                 if (this.isTopPipe) {
-                    // 上方管柱垂直翻轉，讓發光能量頭朝下對準通道
                     ctx.translate(this.x, this.y + this.height);
                     ctx.scale(1, -1);
                     ctx.drawImage(assets.obstacle.img, 0, 0, this.width, this.height);
@@ -325,7 +305,6 @@ function component(width, height, color, x, y, type, isTopPipe) {
                 }
                 ctx.restore();
             } else {
-                // 備用 Cypherpunk 霓虹電路柱
                 ctx.fillStyle = "#101c1a";
                 ctx.fillRect(this.x, this.y, this.width, this.height);
                 ctx.strokeStyle = "#00ff9d";
@@ -339,22 +318,19 @@ function component(width, height, color, x, y, type, isTopPipe) {
     };
 
     this.newPos = function() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        // 限制機械鳥不飛出畫布左右與上方邊界
         if (this.type === "bird") {
-            this.gravitySpeed += this.gravity;
-            this.x += this.speedX;
-            this.y += this.speedY + this.gravitySpeed;
-            // 防止飛出畫面上方
-            if (this.y < 0) {
-                this.y = 0;
-                this.gravitySpeed = 0;
+            if (this.x < 0) this.x = 0;
+            if (this.x + this.width > myGameArea.canvas.width) {
+                this.x = myGameArea.canvas.width - this.width;
             }
-        } else {
-            // 障礙物持續向左移動
-            this.x += this.speedX;
+            if (this.y < 0) this.y = 0;
         }
     };
 
-    // 碰撞偵測（內縮 6px 容錯邊距，避免羽翼尖端擦邊誤判）
     this.crashWith = function(otherobj) {
         var pad = 6;
         var myleft = this.x + pad;
@@ -379,9 +355,9 @@ function everyInterval(n) {
 }
 
 function updateGameArea() {
-    var floorY = 232; // 前景電路地板碰撞高度
+    var floorY = 232;
 
-    // 1. 檢查是否撞到障礙物或墜落地面
+    // 碰撞檢查
     for (var i = 0; i < myObstacles.length; i++) {
         if (myGamePiece.crashWith(myObstacles[i])) {
             triggerGameOver();
@@ -397,17 +373,17 @@ function updateGameArea() {
     myGameArea.clear();
     frameNo += 1;
 
-    // 2. 繪製遠景與中景
+    // 1. 遠景與中景
     bgFar.update();
     bgMid.update();
 
-    // 3. 每 95 幀（約 1.9 秒）在右側生成一組上下障礙物
+    // 2. 定時生成上下移動障礙物
     if (frameNo === 1 || everyInterval(95)) {
         var x = myGameArea.canvas.width;
         var minHeight = 35;
         var maxHeight = 115;
         var topHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1) + minHeight);
-        var gap = 82; // 中間可穿越通道高度
+        var gap = 82;
         var bottomY = topHeight + gap;
         var bottomHeight = floorY - bottomY;
 
@@ -420,30 +396,28 @@ function updateGameArea() {
         myObstacles.push(topPipe, bottomPipe);
     }
 
-    // 4. 更新所有障礙物位置、計分並清除離開畫面的管柱
+    // 3. 更新障礙物位置與計分
     for (var j = myObstacles.length - 1; j >= 0; j--) {
         var obs = myObstacles[j];
         obs.newPos();
         obs.update();
 
-        // 通過上方管柱時加 1 分
         if (obs.isTopPipe && !obs.passed && obs.x + obs.width < myGamePiece.x) {
             obs.passed = true;
             score++;
         }
 
-        // 移除完全移出左側畫面的障礙物
         if (obs.x + obs.width < 0) {
             myObstacles.splice(j, 1);
         }
     }
 
-    // 5. 繪製前景地板與主角機械鳥
+    // 4. 前景地板與主角機械鳥
     bgFg.update();
     myGamePiece.newPos();
     myGamePiece.update();
 
-    // 6. 繪製即時分數 HUD
+    // 5. 分數顯示
     var ctx = myGameArea.context;
     ctx.fillStyle = "#00ff9d";
     ctx.font = "bold 16px monospace";
@@ -464,32 +438,56 @@ function triggerGameOver() {
 
     ctx.fillStyle = "#00ff9d";
     ctx.font = "15px monospace";
-    ctx.fillText("FINAL SCORE: " + score + "  |  PRESS SPACE OR RESTART", 240, 148);
+    ctx.fillText("FINAL SCORE: " + score + "  |  CLICK RESTART", 240, 148);
     ctx.textAlign = "start";
 }
 
-// 向上推進（Flappy 跳躍）
-function flap() {
-    if (isGameOver) {
-        resetGame();
-        return;
-    }
-    myGamePiece.gravitySpeed = -4.6;
+// 還原原本的上下左右移動控制函式
+function moveup() {
+    myGamePiece.speedY = -2;
 }
 
-// 鍵盤空白鍵 / 方向鍵上、滑鼠點擊畫布皆可操作
+function movedown() {
+    myGamePiece.speedY = 2;
+}
+
+function moveleft() {
+    myGamePiece.speedX = -2;
+}
+
+function moveright() {
+    myGamePiece.speedX = 2;
+}
+
+function clearmove() {
+    myGamePiece.speedX = 0;
+    myGamePiece.speedY = 0;
+}
+
+// 支援鍵盤方向鍵控制（放開按鍵即停止該軸向移動）
 window.addEventListener("keydown", function(e) {
-    if (e.code === "Space" || e.key === "ArrowUp") {
-        e.preventDefault();
-        flap();
+    if (e.key === "ArrowUp")    { e.preventDefault(); moveup(); }
+    if (e.key === "ArrowDown")  { e.preventDefault(); movedown(); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); moveleft(); }
+    if (e.key === "ArrowRight") { e.preventDefault(); moveright(); }
+});
+
+window.addEventListener("keyup", function(e) {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        myGamePiece.speedY = 0;
+    }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        myGamePiece.speedX = 0;
     }
 });
-myGameArea.canvas.addEventListener("mousedown", flap);
 </script>
 
 <div class="controls">
-  <button onmousedown="flap()" ontouchstart="flap()">FLAP 推進 (SPACE)</button>
-  <button onclick="resetGame()">RESTART 重來</button>
+  <button onmousedown="moveup()" onmouseup="clearmove()" ontouchstart="moveup()" ontouchend="clearmove()">UP</button><br><br>
+  <button onmousedown="moveleft()" onmouseup="clearmove()" ontouchstart="moveleft()" ontouchend="clearmove()">LEFT</button>
+  <button onmousedown="moveright()" onmouseup="clearmove()" ontouchstart="moveright()" ontouchend="clearmove()">RIGHT</button><br><br>
+  <button onmousedown="movedown()" onmouseup="clearmove()" ontouchstart="movedown()" ontouchend="clearmove()">DOWN</button><br><br>
+  <button onclick="resetGame()">RESTART</button>
 </div>
 <p id="status">載入素材中...</p>
 
