@@ -1,12 +1,43 @@
-﻿# Hotel Booking Website (Flask + PostgreSQL)
+# Grand Horizon Hotel Booking
 
-## Project Overview
-A responsive hotel booking web application built with **Flask**, **Bootstrap 5**, and **PostgreSQL**.
-1. **Decorated Booking & Home Pages**: Styled with Bootstrap 5 cards, responsive tables, and navigation bar.
-2. **Date Validation**: Validates that the check-out date is strictly later than the check-in date on both client-side (JavaScript) and server-side (WTForms custom validator).
-3. **Live Booking Status**: Queries the PostgreSQL `bookings` table (`hotel1214_db`) and dynamically displays all current reservations on the index page.
+A responsive Flask and PostgreSQL hotel booking site built for Practice 3.
 
-## Setup & Run Instructions
-1. **Install Dependencies**: `pip install -r requirements.txt`
-2. **Database Setup**: This app is linked to the Neon project `cool-flower-71217163`. Neon CLI stores its `DATABASE_URL` in `.env.local`; the app loads it automatically. Keep `.env.local` private and out of version control. To use another database, set `DATABASE_URL` in the environment.
-3. **Run the Application**: `python app.py` and visit `http://127.0.0.1:5000`. The app creates the `bookings` table if it does not exist.
+## Features
+
+- Responsive booking and reservation pages styled with Bootstrap and custom CSS.
+- Check-in and check-out validation in both the browser and Flask; check-out must be later than check-in.
+- PostgreSQL booking storage and a live reservation list with upcoming, in-progress, and completed statuses.
+- Booking contact details are collected for the reservation but are not shown on the public status page.
+
+## Run locally
+
+1. Install Python dependencies:
+
+   ```powershell
+   python -m pip install -r requirements.txt
+   ```
+
+2. Set `DATABASE_URL` to a PostgreSQL connection string. For the linked Neon project, the Neon CLI keeps it in `.env.local`; this file is ignored by Git and should not be shared. Alternatively, set `DATABASE_URL` in your environment. The app has a local PostgreSQL fallback at `localhost:5432/hotel1214_db`.
+
+3. (Optional) Set `SECRET_KEY` to a persistent random value. If omitted, the app generates a key for the current run. Set `FLASK_DEBUG=1` only for local development.
+
+4. Start the app:
+
+   ```powershell
+   python app.py
+   ```
+
+   Open <http://127.0.0.1:5000>. On startup, the app creates the `bookings` table if needed.
+
+## Run tests
+
+```powershell
+python -m unittest discover -s tests
+```
+
+## Project files
+
+- `app.py` — Flask routes, form validation, and PostgreSQL queries.
+- `templates/` — booking and reservation status pages.
+- `static/site.css` — responsive hotel styling.
+- `schema.sql` — SQL definition for the bookings table.

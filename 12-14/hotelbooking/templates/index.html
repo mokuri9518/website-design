@@ -3,92 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grand Horizon Hotel - Booking Status</title>
+    <meta name="description" content="Explore the Grand Horizon Hotel and view reservation status.">
+    <title>Grand Horizon Hotel | Booking Status</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='site.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg hotel-navbar shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">Grand Horizon Hotel</a>
+            <a class="navbar-brand hotel-brand fw-bold" href="{{ url_for('index') }}">Grand Horizon Hotel</a>
             <div class="ms-auto">
-                <a href="{{ url_for('booking') }}" class="btn btn-primary">Book a Room</a>
+                <a href="{{ url_for('booking') }}" class="btn btn-hotel">Book a room</a>
             </div>
         </div>
     </nav>
 
-    <div class="container py-5">
-        <!-- Hero Banner -->
-        <div class="p-5 mb-4 bg-white rounded-3 shadow-sm border">
-            <div class="container-fluid py-2">
-                <h1 class="display-5 fw-bold text-primary">Welcome to Grand Horizon Hotel</h1>
-                <p class="col-md-8 fs-5 text-muted">Experience comfort and luxury. Check real-time room reservations below or book your stay today.</p>
-                <a href="{{ url_for('booking') }}" class="btn btn-primary btn-lg px-4">Book a Room Now</a>
+    <main class="container py-4 py-lg-5">
+        <section class="hotel-hero rounded-4 shadow-sm p-4 p-md-5 mb-4 mb-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <p class="eyebrow mb-2">Welcome to Grand Horizon</p>
+                    <h1 class="display-5 fw-bold mb-3">Make room for a better stay.</h1>
+                    <p class="fs-5 text-secondary mb-0">Thoughtful comfort, warm hospitality, and a place to unwind. Explore the latest reservations or plan your visit.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('booking') }}" class="btn btn-hotel btn-lg px-4">Reserve your room</a>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
             {% for category, message in messages %}
-              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-              </div>
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
             {% endfor %}
-          {% endif %}
         {% endwith %}
 
-        <!-- Database Error Warning (if any) -->
         {% if db_error %}
-          <div class="alert alert-warning" role="alert">
-            <strong>Notice:</strong> {{ db_error }}
-          </div>
+            <div class="alert alert-warning" role="alert">
+                <strong>Notice:</strong> {{ db_error }}
+            </div>
         {% endif %}
 
-        <!-- Current Booking Status Table (Objective 3) -->
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h4 class="mb-0 fw-semibold">Current Booking Status</h4>
-                <span class="badge bg-info text-dark">Total Reservations: {{ bookings|length }}</span>
+        {% set active_bookings = bookings|rejectattr('status', 'equalto', 'Completed')|list %}
+        <section class="row g-3 mb-4" aria-label="Reservation summary">
+            <div class="col-sm-6">
+                <div class="card stat-card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="small text-secondary">Total reservations</div>
+                        <div class="stat-value">{{ bookings|length }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card stat-card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="small text-secondary">Upcoming & in progress</div>
+                        <div class="stat-value">{{ active_bookings|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card status-card shadow-sm">
+            <div class="card-header p-3 p-md-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                <div>
+                    <p class="section-label mb-1">Reservations</p>
+                    <h2 class="h4 mb-0">Booking status</h2>
+                </div>
+                <span class="badge rounded-pill text-bg-light border">{{ bookings|length }} total</span>
             </div>
             <div class="card-body p-0">
                 {% if bookings %}
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped mb-0 align-middle">
+                    <table class="table table-hover mb-0 align-middle">
+                        <caption class="visually-hidden">Hotel reservations and their current status</caption>
                         <thead class="table-dark">
                             <tr>
-                                <th>#</th>
-                                <th>Room</th>
-                                <th>Guest Name</th>
-                                <th>Check-In</th>
-                                <th>Check-Out</th>
-                                <th>Contact Info</th>
-                                <th>Status</th>
+                                <th scope="col" class="ps-3 ps-md-4">Reservation</th>
+                                <th scope="col">Guest</th>
+                                <th scope="col">Room</th>
+                                <th scope="col">Check-in</th>
+                                <th scope="col">Check-out</th>
+                                <th scope="col" class="pe-3 pe-md-4">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for b in bookings %}
                             <tr>
-                                <td>{{ b.id }}</td>
-                                <td class="fw-semibold">{{ b.room_type }}</td>
-                                <td>{{ b.guest_name }}</td>
-                                <td>{{ b.check_in_date }}</td>
-                                <td>{{ b.check_out_date }}</td>
-                                <td>{{ b.contact_info }}</td>
-                                <td><span class="badge bg-success">Confirmed</span></td>
+                                <td class="ps-3 ps-md-4 text-secondary">#{{ b.id }}</td>
+                                <td class="fw-semibold">{{ b.guest_name }}</td>
+                                <td>{{ b.room_type }}</td>
+                                <td>{{ b.check_in_date.strftime('%b %d, %Y') }}</td>
+                                <td>{{ b.check_out_date.strftime('%b %d, %Y') }}</td>
+                                <td class="pe-3 pe-md-4">
+                                    {% if b.status == 'Completed' %}
+                                        <span class="badge rounded-pill text-bg-secondary">{{ b.status }}</span>
+                                    {% elif b.status == 'In progress' %}
+                                        <span class="badge rounded-pill text-bg-success">{{ b.status }}</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill text-bg-primary">{{ b.status }}</span>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {% elif db_error %}
+                    <div class="p-4 text-center text-secondary">Reservations could not be loaded. Please try again later.</div>
                 {% else %}
-                <div class="p-4 text-center text-muted">
-                    No bookings recorded yet. Click <strong>"Book a Room Now"</strong> to make the first reservation!
-                </div>
+                    <div class="p-5 text-center">
+                        <h3 class="h5">Your next getaway starts here.</h3>
+                        <p class="text-secondary mb-3">There are no reservations yet. Make the first one today.</p>
+                        <a href="{{ url_for('booking') }}" class="btn btn-hotel">Book a room</a>
+                    </div>
                 {% endif %}
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
