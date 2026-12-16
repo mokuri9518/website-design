@@ -1,0 +1,124 @@
+:root {
+    --hotel-ink: #17332d;
+    --hotel-green: #1f644e;
+    --hotel-green-dark: #184d3d;
+    --hotel-cream: #f5f3ed;
+    --hotel-gold: #c6a66b;
+}
+
+body {
+    background: var(--hotel-cream);
+    color: #27322e;
+    font-family: "Segoe UI", sans-serif;
+}
+
+.hotel-navbar {
+    background: var(--hotel-ink);
+}
+
+.hotel-brand {
+    color: #fff;
+    letter-spacing: 0.04em;
+}
+
+.hotel-brand:hover {
+    color: #e7d5ad;
+}
+
+.hotel-hero {
+    overflow: hidden;
+    border: 0;
+    background:
+        linear-gradient(110deg, rgba(18, 43, 36, 0.96), rgba(31, 100, 78, 0.88)),
+        var(--hotel-ink);
+    color: #fff;
+}
+
+.hotel-hero .eyebrow {
+    color: #e7d5ad;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.hotel-hero .text-secondary {
+    color: rgba(255, 255, 255, 0.76) !important;
+}
+
+.btn-hotel {
+    background: var(--hotel-gold);
+    border-color: var(--hotel-gold);
+    color: #1d2b25;
+    font-weight: 600;
+}
+
+.btn-hotel:hover,
+.btn-hotel:focus {
+    background: #d7bc89;
+    border-color: #d7bc89;
+    color: #1d2b25;
+}
+
+.booking-card,
+.status-card {
+    border: 1px solid rgba(23, 51, 45, 0.08);
+    border-radius: 1rem;
+}
+
+.booking-card .card-header {
+    background: var(--hotel-ink);
+    border-radius: 1rem 1rem 0 0;
+    color: #fff;
+}
+
+.section-label {
+    color: var(--hotel-green);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--hotel-green);
+    box-shadow: 0 0 0 0.2rem rgba(31, 100, 78, 0.16);
+}
+
+.status-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid rgba(23, 51, 45, 0.08);
+}
+
+.table thead th {
+    background: var(--hotel-ink);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table td {
+    padding-bottom: 1rem;
+    padding-top: 1rem;
+}
+
+.stat-card {
+    border: 1px solid rgba(23, 51, 45, 0.08);
+    border-radius: 0.85rem;
+}
+
+.stat-value {
+    color: var(--hotel-green);
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .hotel-hero {
+        padding: 2rem !important;
+    }
+
+    .hotel-hero h1 {
+        font-size: 2rem;
+    }
+}

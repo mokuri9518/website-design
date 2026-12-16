@@ -3,45 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book a Room - Grand Horizon Hotel</title>
+    <meta name="description" content="Reserve your stay at Grand Horizon Hotel.">
+    <title>Book Your Stay | Grand Horizon Hotel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='site.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<body>
+    <nav class="navbar navbar-expand-lg hotel-navbar shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">Grand Horizon Hotel</a>
-            <div class="ms-auto">
-                <a href="{{ url_for('index') }}" class="btn btn-outline-light btn-sm">Back to Home</a>
-            </div>
+            <a class="navbar-brand hotel-brand fw-bold" href="{{ url_for('index') }}">Grand Horizon Hotel</a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-light btn-sm ms-auto">Booking status</a>
         </div>
     </nav>
 
-    <div class="container py-5">
+    <main class="container py-4 py-lg-5">
         <div class="row justify-content-center">
-            <div class="col-md-7 col-lg-6">
-                <div class="card shadow border-0 rounded-3">
-                    <div class="card-header bg-primary text-white py-3">
-                        <h3 class="card-title mb-0 text-center">Book Your Stay</h3>
+            <div class="col-lg-8 col-xl-7">
+                <section class="card booking-card shadow-sm">
+                    <div class="card-header p-4 p-md-5">
+                        <p class="section-label mb-2" style="color: #e7d5ad;">A stay to remember</p>
+                        <h1 class="h2 mb-2">Book your stay</h1>
+                        <p class="mb-0 text-white-50">Choose your room and travel dates. We’ll take care of the rest.</p>
                     </div>
-                    <div class="card-body p-4">
-                        <!-- Flash Messages -->
+                    <div class="card-body p-4 p-md-5">
                         {% with messages = get_flashed_messages(with_categories=true) %}
-                          {% if messages %}
                             {% for category, message in messages %}
-                              <div class="alert alert-{{ category }}">{{ message }}</div>
+                                <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
                             {% endfor %}
-                          {% endif %}
                         {% endwith %}
 
-                        <!-- 前端 JavaScript 錯誤提示框 -->
-                        <div id="clientErrorAlert" class="alert alert-danger d-none" role="alert"></div>
+                        {% if form.errors.get('csrf_token') %}
+                            <div class="alert alert-danger" role="alert">
+                                Your form session expired. Please refresh the page and try again.
+                            </div>
+                        {% endif %}
 
-                        <form id="bookingForm" method="post" novalidate>
+                        <form id="bookingForm" method="post">
                             {{ form.hidden_tag() }}
 
                             <div class="mb-3">
                                 {{ form.guest_name.label(class="form-label fw-semibold") }}
-                                {{ form.guest_name(class="form-control", placeholder="e.g., Alex Chen") }}
+                                {{ form.guest_name(class="form-control form-control-lg", placeholder="e.g., Alex Chen", autocomplete="name", maxlength="100", required=true) }}
                                 {% for error in form.guest_name.errors %}
                                     <div class="text-danger small mt-1">{{ error }}</div>
                                 {% endfor %}
@@ -49,7 +51,7 @@
 
                             <div class="mb-3">
                                 {{ form.room_number.label(class="form-label fw-semibold") }}
-                                {{ form.room_number(class="form-select") }}
+                                {{ form.room_number(class="form-select form-select-lg", required=true) }}
                                 {% for error in form.room_number.errors %}
                                     <div class="text-danger small mt-1">{{ error }}</div>
                                 {% endfor %}
@@ -58,14 +60,16 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     {{ form.check_in_date.label(class="form-label fw-semibold") }}
-                                    {{ form.check_in_date(class="form-control", type="date", id="check_in_date") }}
+                                    {{ form.check_in_date(class="form-control form-control-lg", type="date", id="check_in_date", required=true) }}
                                     {% for error in form.check_in_date.errors %}
                                         <div class="text-danger small mt-1">{{ error }}</div>
                                     {% endfor %}
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     {{ form.check_out_date.label(class="form-label fw-semibold") }}
-                                    {{ form.check_out_date(class="form-control", type="date", id="check_out_date") }}
+                                    {{ form.check_out_date(class="form-control form-control-lg", type="date", id="check_out_date", required=true, **{'aria-describedby': 'dateHelp'}) }}
+                                    <div id="dateHelp" class="form-text">Check-out must be after check-in.</div>
+                                    <div id="clientErrorAlert" class="text-danger small mt-1" role="alert" aria-live="polite"></div>
                                     {% for error in form.check_out_date.errors %}
                                         <div class="text-danger small mt-1">{{ error }}</div>
                                     {% endfor %}
@@ -74,43 +78,39 @@
 
                             <div class="mb-4">
                                 {{ form.contact_info.label(class="form-label fw-semibold") }}
-                                {{ form.contact_info(class="form-control", placeholder="email@example.com or 0912-345-678") }}
+                                {{ form.contact_info(class="form-control form-control-lg", placeholder="email@example.com or 0912-345-678", autocomplete="email", maxlength="150", required=true) }}
                                 {% for error in form.contact_info.errors %}
                                     <div class="text-danger small mt-1">{{ error }}</div>
                                 {% endfor %}
                             </div>
 
-                            <div class="d-grid gap-2">
-                                {{ form.submit(class="btn btn-primary btn-lg") }}
-                                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                {{ form.submit(class="btn btn-hotel btn-lg flex-grow-1") }}
+                                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
                             </div>
                         </form>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- Objective 2: 前端 JavaScript 即時驗證入住與退房日期 -->
     <script>
-        document.getElementById('bookingForm').addEventListener('submit', function(event) {
-            const checkInVal = document.getElementById('check_in_date').value;
-            const checkOutVal = document.getElementById('check_out_date').value;
-            const errorBox = document.getElementById('clientErrorAlert');
+        const checkIn = document.getElementById('check_in_date');
+        const checkOut = document.getElementById('check_out_date');
+        const errorBox = document.getElementById('clientErrorAlert');
+        const dateError = 'Check-out date must be later than the check-in date.';
 
-            if (checkInVal && checkOutVal) {
-                const checkIn = new Date(checkInVal);
-                const checkOut = new Date(checkOutVal);
+        function validateDates() {
+            checkOut.min = checkIn.value;
+            const invalid = checkIn.value && checkOut.value && checkOut.value <= checkIn.value;
+            checkOut.setCustomValidity(invalid ? dateError : '');
+            errorBox.textContent = invalid ? dateError : '';
+        }
 
-                if (checkOut <= checkIn) {
-                    event.preventDefault(); // 阻止表單送出
-                    errorBox.textContent = 'Invalid Dates: Check-out date must be later than check-in date.';
-                    errorBox.classList.remove('d-none');
-                    return;
-                }
-            }
-            errorBox.classList.add('d-none');
-        });
+        checkIn.addEventListener('input', validateDates);
+        checkOut.addEventListener('input', validateDates);
+        validateDates();
     </script>
 </body>
 </html>
