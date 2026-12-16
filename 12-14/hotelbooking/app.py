@@ -1,6 +1,9 @@
 ﻿import os
+from pathlib import Path
+
 import psycopg2
 from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
 from flask import Flask, render_template, redirect, url_for, flash
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, DateField, SelectField
@@ -8,6 +11,9 @@ from wtforms.validators import DataRequired, ValidationError
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'YourSecretKey_1214'
+
+# Load the connection string populated by Neon CLI without overriding deployment env vars.
+load_dotenv(Path(__file__).with_name('.env.local'))
 
 # PostgreSQL 連線設定 (請依本機或雲端資料庫帳密修改，或設定環境變數 DATABASE_URL)
 DATABASE_URL = os.environ.get(
@@ -73,7 +79,7 @@ def index():
         cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute("""
             SELECT id, guest_name, room_number, room_type,
-                   check_in_date, check_out_date, contact_info
+                    check_in_date, check_out_date, contact_info
             FROM bookings
             ORDER BY check_in_date ASC, id DESC;
         """)
@@ -120,3 +126,4 @@ if __name__ == '__main__':
     except Exception as e:
         print(f"[Warning] Could not auto-init DB on startup: {e}")
     app.run(debug=True)
+
