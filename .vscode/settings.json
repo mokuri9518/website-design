@@ -4,6 +4,12 @@
             "path": "12-16/hotel_backend",
             "envManager": "ms-python.python:venv",
             "packageManager": "ms-python.python:pip"
+        },
+        {
+            "path": "12-23",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
         }
-    ]
+    ],
+    "python.terminal.useEnvFile": true
 }
