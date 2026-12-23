@@ -8,7 +8,7 @@ app = Flask(__name__)
 app.config['SECRET_KEY'] = 'YourSecretKey'
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
     'DATABASE_URL',
-    'postgresql://postgres:postgres@localhost:5432/hotel1216_db'
+    'postgresql://postgres:postgres@localhost:5432/my_hotel'
 )
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 

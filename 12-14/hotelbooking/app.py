@@ -19,7 +19,7 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or os.urandom(32)
 # PostgreSQL 連線設定 (請依本機或雲端資料庫帳密修改，或設定環境變數 DATABASE_URL)
 DATABASE_URL = os.environ.get(
     'DATABASE_URL',
-    'postgresql://postgres:postgres@localhost:5432/hotel1214_db'
+    'postgresql://postgres:postgres@localhost:5432/my_hotel'
 )
 
 # 房型選項清單

@@ -17,7 +17,7 @@ A responsive Flask and PostgreSQL hotel booking site built for Practice 3.
    python -m pip install -r requirements.txt
    ```
 
-2. Set `DATABASE_URL` to a PostgreSQL connection string. For the linked Neon project, the Neon CLI keeps it in `.env.local`; this file is ignored by Git and should not be shared. Alternatively, set `DATABASE_URL` in your environment. The app has a local PostgreSQL fallback at `localhost:5432/hotel1214_db`.
+2. Set `DATABASE_URL` to a PostgreSQL connection string. For the linked Neon project, the Neon CLI keeps it in `.env.local`; this file is ignored by Git and should not be shared. Alternatively, set `DATABASE_URL` in your environment. The app defaults to the local PostgreSQL database `my_hotel` at `localhost:5432`.
 
 3. (Optional) Set `SECRET_KEY` to a persistent random value. If omitted, the app generates a key for the current run. Set `FLASK_DEBUG=1` only for local development.
 
